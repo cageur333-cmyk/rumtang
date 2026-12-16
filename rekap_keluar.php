@@ -119,14 +119,22 @@ foreach ($rows as $r) {
             'satuan' => $r['satuan'],
             'total_qty' => 0,
             'total_tx' => 0,
-            'details' => [],
+            'by_area' => [],
         ];
     }
     $groupedByItem[$itemKey]['total_qty'] += $qty;
     $groupedByItem[$itemKey]['total_tx']++;
-    $groupedByItem[$itemKey]['details'][] = $r;
 
     $areaKey = $r['keperluan_lokasi'];
+    if (!isset($groupedByItem[$itemKey]['by_area'][$areaKey])) {
+        $groupedByItem[$itemKey]['by_area'][$areaKey] = [
+            'area' => $areaKey,
+            'qty' => 0,
+            'tx' => 0,
+        ];
+    }
+    $groupedByItem[$itemKey]['by_area'][$areaKey]['qty'] += $qty;
+    $groupedByItem[$itemKey]['by_area'][$areaKey]['tx']++;
     if (!isset($groupedByArea[$areaKey])) {
         $groupedByArea[$areaKey] = ['area' => $areaKey, 'total_tx' => 0, 'total_qty' => 0];
     }
@@ -134,6 +142,10 @@ foreach ($rows as $r) {
     $groupedByArea[$areaKey]['total_qty'] += $qty;
 }
 
+foreach ($groupedByItem as &$gItemRef) {
+    uasort($gItemRef['by_area'], fn($a, $b) => $b['qty'] <=> $a['qty']);
+}
+unset($gItemRef);
 uasort($groupedByItem, fn($a, $b) => $b['total_qty'] <=> $a['total_qty']);
 uasort($groupedByArea, fn($a, $b) => $b['total_qty'] <=> $a['total_qty']);
 
@@ -364,12 +376,12 @@ $csvExportQuery = http_build_query([
             <?php endforeach; ?>
         </div>
 
-        <!-- TAB 2: RINGKASAN PER BARANG (BESERTA RINCIAN TANGGAL & PENGAMBIL) -->
+        <!-- TAB 2: RINGKASAN PER BARANG (KESIMPULAN PER AREA) -->
         <div id="tabPanel-barang" class="hidden space-y-6">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="p-5 border-b border-slate-100">
                     <h4 class="text-base font-bold text-slate-900">Rekap Pengeluaran per Barang — <?= htmlspecialchars($periodTitle) ?></h4>
-                    <p class="text-xs text-slate-500">Total kuantitas keluar tiap barang beserta daftar tanggal, pengambil, dan area tujuannya</p>
+                    <p class="text-xs text-slate-500">Total kuantitas keluar tiap barang beserta kesimpulan jumlah pengambilan per area pada bulan ini</p>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs sm:text-sm">
@@ -378,7 +390,7 @@ $csvExportQuery = http_build_query([
                                 <th class="py-3 px-4 text-center w-12">No</th>
                                 <th class="py-3 px-4">Nama Barang</th>
                                 <th class="py-3 px-4 text-center">Total Keluar</th>
-                                <th class="py-3 px-4">Rincian Pengambilan (Tanggal &bull; Pengambil &bull; Area &bull; Qty)</th>
+                                <th class="py-3 px-4">Kesimpulan Per Area</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -395,17 +407,15 @@ $csvExportQuery = http_build_query([
                                         </span>
                                     </td>
                                     <td class="py-3.5 px-4">
-                                        <div class="flex flex-wrap gap-1.5">
-                                            <?php foreach ($gItem['details'] as $d):
-                                                $dts = strtotime($d['tanggal']);
-                                                $tglShort = date('d', $dts) . ' ' . ($indoMonthsShort[date('m', $dts)] ?? date('M', $dts)) . ' ' . date('Y', $dts);
-                                            ?>
-                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-700">
-                                                    <strong class="text-emerald-700"><?= htmlspecialchars($tglShort) ?></strong>
+                                        <div class="flex flex-wrap gap-2">
+                                            <?php foreach ($gItem['by_area'] as $ar): ?>
+                                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700">
+                                                    <span class="font-bold text-slate-800"><?= htmlspecialchars($ar['area']) ?></span>
                                                     <span class="text-slate-300">&bull;</span>
-                                                    <span class="font-bold"><?= htmlspecialchars($d['penerima_pemohon']) ?></span>
-                                                    <span class="px-1.5 py-0.5 rounded bg-slate-200/70 text-[10px] font-semibold"><?= htmlspecialchars($d['keperluan_lokasi']) ?></span>
-                                                    <strong class="text-rose-600"><?= (int)$d['jumlah'] ?> <?= htmlspecialchars($d['satuan']) ?></strong>
+                                                    <strong class="text-rose-600"><?= (int)$ar['qty'] ?> <?= htmlspecialchars($gItem['satuan']) ?></strong>
+                                                    <?php if ($ar['tx'] > 1): ?>
+                                                        <span class="text-[10px] text-slate-400">(<?= (int)$ar['tx'] ?>x)</span>
+                                                    <?php endif; ?>
                                                 </span>
                                             <?php endforeach; ?>
                                         </div>
