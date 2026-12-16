@@ -35,6 +35,11 @@ switch ($path) {
         require $baseDir . '/laporan.php';
         exit;
 
+    case 'rekap_keluar':
+    case 'rekap_keluar.php':
+        require $baseDir . '/rekap_keluar.php';
+        exit;
+
     case 'pengguna':
     case 'pengguna.php':
         require $baseDir . '/pengguna.php';

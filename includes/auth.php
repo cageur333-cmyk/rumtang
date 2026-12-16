@@ -236,6 +236,7 @@ class Auth
             '/transaksi.php',
             '/order.php',
             '/laporan.php',
+            '/rekap_keluar.php',
             '/pengguna.php',
         ];
 

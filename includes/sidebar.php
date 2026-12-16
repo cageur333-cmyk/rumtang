@@ -92,6 +92,12 @@ try {
                 Laporan & Rekap
             </div>
 
+            <!-- Pengeluaran Bulanan -->
+            <a href="rekap_keluar.php" class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all <?= $currentScript == 'rekap_keluar.php' ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' ?>">
+                <i class="fa-solid fa-calendar-check w-5 text-center text-base <?= $currentScript == 'rekap_keluar.php' ? 'text-white' : 'text-emerald-400' ?>"></i>
+                <span>Pengeluaran Bulanan</span>
+            </a>
+
             <!-- Laporan & Cetak -->
             <a href="laporan.php" class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all <?= $currentScript == 'laporan.php' ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' ?>">
                 <i class="fa-solid fa-file-invoice w-5 text-center text-base <?= $currentScript == 'laporan.php' ? 'text-white' : 'text-emerald-400' ?>"></i>
